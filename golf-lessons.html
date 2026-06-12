@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORE ELITE — Golf Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #0a2e1a;
+    --green-mid: #1a5c30;
+    --green-bright: #2d8a4e;
+    --green-accent: #3cb96a;
+    --green-light: #5edd8a;
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+    --red-muted: #922b21;
+    --black: #050e08;
+    --off-black: #0d1f12;
+    --charcoal: #1c2e22;
+    --white: #f0f7f2;
+    --cream: #e8f5ed;
+    --gold: #c9a84c;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--green-accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--green-accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    opacity: 0.6;
+  }
+  body:hover .cursor, body:hover .cursor-ring { opacity: 1; }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 900;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 60px;
+    background: linear-gradient(to bottom, rgba(5,14,8,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 2.5px; text-transform: uppercase;
+    color: rgba(240,247,242,0.65);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px;
+    background: var(--green-accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;
+    background: var(--red); color: var(--white);
+    border: none; padding: 11px 28px;
+    cursor: none;
+    transition: background 0.3s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--red-bright); transform: translateY(-1px); }
+
+  /* ---- HERO ---- */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 70% 50%, rgba(26,92,48,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(192,57,43,0.12) 0%, transparent 60%),
+      linear-gradient(135deg, #050e08 0%, #0a2e1a 50%, #050e08 100%);
+  }
+  /* Golf course grid lines */
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(45,138,78,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45,138,78,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 70%);
+  }
+  /* Decorative diagonal stripe */
+  .hero::after {
+    content: '';
+    position: absolute; right: -5%; top: 0; bottom: 0;
+    width: 45%;
+    background: linear-gradient(135deg, rgba(10,46,26,0.6) 0%, rgba(45,138,78,0.15) 100%);
+    clip-path: polygon(15% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 60px;
+    max-width: 750px;
+  }
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--green-accent);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 14px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 40px; height: 1px;
+    background: var(--green-accent);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.92;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero-title .accent { color: var(--red); display: block; }
+  .hero-title .green { color: var(--green-accent); }
+  .hero-sub {
+    font-size: 1.05rem; font-weight: 300;
+    line-height: 1.7;
+    color: rgba(240,247,242,0.7);
+    max-width: 480px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 24px;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase;
+    background: var(--green-bright); color: var(--white);
+    border: none; padding: 16px 40px;
+    cursor: none; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--green-accent);
+    transform: translateX(-101%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .btn-primary:hover::before { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary span { position: relative; z-index: 1; }
+  .btn-outline {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem; letter-spacing: 3px; text-transform: uppercase;
+    border: 1px solid rgba(240,247,242,0.3); color: var(--white);
+    padding: 16px 40px; cursor: none; text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-outline:hover { border-color: var(--green-accent); color: var(--green-accent); }
+  .hero-stats {
+    position: absolute; right: 60px; bottom: 80px; z-index: 3;
+    display: flex; gap: 50px;
+    animation: fadeUp 0.8s 0.6s ease both;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 700;
+    color: var(--green-accent);
+    line-height: 1;
+  }
+  .stat-num sup { font-size: 1.2rem; color: var(--red); }
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(240,247,242,0.5);
+    margin-top: 4px;
+  }
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 60px; z-index: 3;
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(240,247,242,0.4);
+    animation: fadeUp 1s 1s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, transparent, var(--green-accent));
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* ---- MARQUEE BAND ---- */
+  .band {
+    background: var(--red);
+    overflow: hidden;
+    padding: 14px 0;
+    position: relative;
+  }
+  .band-track {
+    display: flex; gap: 0;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .band-item {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem; letter-spacing: 4px; text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    padding: 0 40px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .band-item::after {
+    content: '⬥';
+    color: rgba(255,255,255,0.4);
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ---- SECTION SHARED ---- */
+  section { position: relative; }
+  .section-inner { max-width: 1280px; margin: 0 auto; padding: 0 60px; }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.72rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--green-accent);
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 18px;
+  }
+  .section-label::before {
+    content: ''; display: block;
+    width: 30px; height: 1px;
+    background: var(--green-accent);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .section-title em { color: var(--red); font-style: normal; }
+
+  /* ---- PROGRAMS ---- */
+  .programs {
+    padding: 120px 0;
+    background: var(--off-black);
+  }
+  .programs-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 70px;
+  }
+  .programs-header p {
+    max-width: 340px;
+    color: rgba(240,247,242,0.55);
+    font-size: 0.95rem; line-height: 1.7;
+    text-align: right;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .card {
+    position: relative; overflow: hidden;
+    background: var(--charcoal);
+    padding: 48px 40px;
+    cursor: none;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(45,138,78,0.1) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .card:hover { transform: translateY(-6px); }
+  .card:hover::before { opacity: 1; }
+  .card-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 3.5px; text-transform: uppercase;
+    color: var(--green-accent);
+    border: 1px solid rgba(60,185,106,0.3);
+    display: inline-block; padding: 4px 12px;
+    margin-bottom: 28px;
+  }
+  .card.featured .card-tag {
+    background: var(--red); color: var(--white); border-color: transparent;
+  }
+  .card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 4.5rem; font-weight: 900;
+    color: rgba(45,138,78,0.1);
+    position: absolute; top: 32px; right: 32px;
+    line-height: 1;
+  }
+  .card.featured .card-num { color: rgba(192,57,43,0.12); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; font-weight: 700;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .card-desc {
+    font-size: 0.9rem; line-height: 1.7;
+    color: rgba(240,247,242,0.55);
+    margin-bottom: 32px;
+  }
+  .card-features { list-style: none; margin-bottom: 36px; }
+  .card-features li {
+    font-size: 0.85rem;
+    color: rgba(240,247,242,0.7);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-features li::before {
+    content: '→';
+    color: var(--green-accent);
+    font-size: 0.8rem;
+  }
+  .card.featured .card-features li::before { color: var(--red-bright); }
+  .card-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700;
+    color: var(--white);
+  }
+  .card-price span {
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.8rem; font-weight: 300;
+    color: rgba(240,247,242,0.4);
+    letter-spacing: 1px;
+  }
+  .card-btn {
+    display: block; width: 100%; margin-top: 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem; letter-spacing: 3px; text-transform: uppercase;
+    text-align: center; padding: 14px;
+    border: 1px solid rgba(240,247,242,0.15);
+    color: var(--white); text-decoration: none;
+    cursor: none;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .card-btn:hover { background: rgba(45,138,78,0.2); border-color: var(--green-accent); }
+  .card.featured .card-btn {
+    background: var(--red); border-color: var(--red);
+  }
+  .card.featured .card-btn:hover { background: var(--red-bright); }
+
+  /* ---- COACHES ---- */
+  .coaches {
+    padding: 120px 0;
+    background: var(--green-deep);
+  }
+  .coaches-header { margin-bottom: 70px; }
+  .coaches-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+  }
+  .coach-card {
+    position: relative; overflow: hidden;
+    cursor: none;
+  }
+  .coach-img {
+    height: 380px;
+    background: var(--charcoal);
+    position: relative; overflow: hidden;
+  }
+  .coach-avatar {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    background: linear-gradient(135deg, var(--charcoal), var(--green-deep));
+  }
+  .coach-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(5,14,8,0.9) 0%, transparent 55%);
+  }
+  .coach-badge {
+    position: absolute; top: 20px; right: 20px;
+    background: var(--red);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase;
+    padding: 5px 12px;
+    color: var(--white);
+  }
+  .coach-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 24px;
+  }
+  .coach-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .coach-role {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--green-accent);
+    margin-bottom: 12px;
+  }
+  .coach-stats-row {
+    display: flex; gap: 20px;
+    font-size: 0.78rem;
+    color: rgba(240,247,242,0.55);
+  }
+  .coach-stats-row strong { color: var(--white); margin-right: 4px; }
+
+  /* ---- PROCESS ---- */
+  .process {
+    padding: 120px 0;
+    background: var(--black);
+    overflow: hidden;
+  }
+  .process-inner {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 100px; align-items: center;
+  }
+  .process-steps { margin-top: 50px; }
+  .step {
+    display: flex; gap: 28px;
+    padding: 28px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900;
+    color: rgba(45,138,78,0.18);
+    line-height: 1; flex-shrink: 0;
+    width: 56px;
+  }
+  .step-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .step-content p {
+    font-size: 0.88rem; line-height: 1.7;
+    color: rgba(240,247,242,0.55);
+  }
+  .process-visual {
+    position: relative; height: 560px;
+  }
+  .pv-card {
+    position: absolute;
+    background: var(--charcoal);
+    border: 1px solid rgba(45,138,78,0.15);
+    padding: 28px;
+  }
+  .pv-card:nth-child(1) {
+    top: 0; left: 0; right: 80px;
+    background: var(--green-mid);
+  }
+  .pv-card:nth-child(2) {
+    top: 160px; right: 0; left: 80px;
+    border-color: rgba(192,57,43,0.2);
+  }
+  .pv-card:nth-child(3) { bottom: 0; left: 0; right: 120px; }
+  .pv-card-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(240,247,242,0.4);
+    margin-bottom: 10px;
+  }
+  .pv-card-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700;
+  }
+  .pv-card:nth-child(1) .pv-card-val { color: var(--green-light); }
+  .pv-card:nth-child(2) .pv-card-val { color: var(--red-bright); }
+  .pv-card-bar { height: 4px; background: rgba(255,255,255,0.1); margin-top: 18px; border-radius: 2px; }
+  .pv-card-bar span {
+    display: block; height: 100%;
+    border-radius: 2px;
+    background: var(--green-accent);
+  }
+  .pv-card:nth-child(2) .pv-card-bar span { background: var(--red-bright); }
+
+  /* ---- TESTIMONIALS ---- */
+  .testimonials {
+    padding: 120px 0;
+    background: var(--charcoal);
+  }
+  .testimonials-header { margin-bottom: 70px; }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2px;
+  }
+  .testi-main {
+    background: var(--green-deep);
+    padding: 60px;
+    position: relative;
+  }
+  .testi-main::before {
+    content: '"';
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem; font-weight: 900;
+    color: rgba(45,138,78,0.1);
+    position: absolute; top: 0; left: 40px;
+    line-height: 1;
+  }
+  .testi-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; line-height: 1.55;
+    font-style: italic;
+    color: var(--white);
+    margin-bottom: 36px;
+    position: relative; z-index: 1;
+  }
+  .testi-author { display: flex; align-items: center; gap: 16px; }
+  .testi-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    border: 2px solid var(--green-accent);
+  }
+  .testi-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+  }
+  .testi-title {
+    font-size: 0.78rem;
+    color: var(--green-accent);
+    letter-spacing: 1px;
+  }
+  .testi-side { display: flex; flex-direction: column; gap: 2px; }
+  .testi-small {
+    flex: 1;
+    background: var(--off-black);
+    padding: 36px;
+    position: relative;
+  }
+  .testi-small .testi-quote {
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+  .testi-stars {
+    color: var(--gold);
+    font-size: 0.75rem; letter-spacing: 3px;
+    margin-bottom: 14px;
+  }
+
+  /* ---- BOOKING CTA ---- */
+  .booking {
+    padding: 140px 0;
+    background: var(--green-deep);
+    position: relative; overflow: hidden;
+    text-align: center;
+  }
+  .booking::before {
+    content: 'FORE';
+    font-family: 'Playfair Display', serif;
+    font-size: 28vw; font-weight: 900;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(45,138,78,0.05);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .booking .section-inner { position: relative; z-index: 1; }
+  .booking-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 900; line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  .booking-title em { color: var(--red); font-style: normal; }
+  .booking-sub {
+    font-size: 1rem; line-height: 1.7;
+    color: rgba(240,247,242,0.6);
+    max-width: 500px; margin: 0 auto 52px;
+  }
+  .booking-actions { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--black);
+    padding: 70px 0 40px;
+    border-top: 1px solid rgba(45,138,78,0.15);
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+  }
+  .footer-logo span { color: var(--red); }
+  .footer-desc {
+    font-size: 0.85rem; line-height: 1.7;
+    color: rgba(240,247,242,0.4);
+    max-width: 240px;
+  }
+  .footer-col h4 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem; letter-spacing: 3.5px; text-transform: uppercase;
+    color: var(--green-accent);
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul a {
+    font-size: 0.85rem;
+    color: rgba(240,247,242,0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: rgba(240,247,242,0.25);
+    letter-spacing: 1px;
+  }
+  .footer-socials { display: flex; gap: 16px; }
+  .social-icon {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    color: rgba(240,247,242,0.4);
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+    cursor: none;
+  }
+  .social-icon:hover { border-color: var(--green-accent); color: var(--green-accent); }
+
+  /* ---- ANIMATIONS ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero-content { padding: 0 24px; }
+    .hero-stats { right: 24px; bottom: 40px; gap: 30px; }
+    .section-inner { padding: 0 24px; }
+    .cards-grid, .coaches-grid, .testi-grid { grid-template-columns: 1fr; }
+    .process-inner { grid-template-columns: 1fr; }
+    .process-visual { display: none; }
+    .programs-header { flex-direction: column; align-items: flex-start; }
+    .programs-header p { text-align: left; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .scroll-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">FORE<span>·</span>ELITE</a>
+  <ul class="nav-links">
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#coaches">Coaches</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <button class="nav-cta">Book a Session</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Premium Golf Academy · Est. 2004</div>
+    <h1 class="hero-title">
+      Master<br>
+      <span class="green">Your</span>
+      <span class="accent">Swing.</span>
+    </h1>
+    <p class="hero-sub">
+      World-class instruction for every level — from first-time beginners
+      to low-handicap competitors. Precision coaching. Measurable results.
+    </p>
+    <div class="hero-actions">
+      <a href="#programs" class="btn-primary"><span>Explore Programs</span></a>
+      <a href="#coaches" class="btn-outline">Meet the Coaches</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">94<sup>%</sup></div>
+      <div class="stat-label">Handicap Improved</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">20<sup>+</sup></div>
+      <div class="stat-label">Years of Excellence</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3K<sup>+</sup></div>
+      <div class="stat-label">Students Trained</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- BAND -->
+<div class="band">
+  <div class="band-track">
+    <div class="band-item">Private Lessons</div>
+    <div class="band-item">Group Clinics</div>
+    <div class="band-item">Video Analysis</div>
+    <div class="band-item">Short Game Mastery</div>
+    <div class="band-item">Course Strategy</div>
+    <div class="band-item">Junior Programs</div>
+    <div class="band-item">Fitness & Conditioning</div>
+    <div class="band-item">Mental Game Coaching</div>
+    <div class="band-item">Private Lessons</div>
+    <div class="band-item">Group Clinics</div>
+    <div class="band-item">Video Analysis</div>
+    <div class="band-item">Short Game Mastery</div>
+    <div class="band-item">Course Strategy</div>
+    <div class="band-item">Junior Programs</div>
+    <div class="band-item">Fitness & Conditioning</div>
+    <div class="band-item">Mental Game Coaching</div>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section class="programs reveal" id="programs">
+  <div class="section-inner">
+    <div class="programs-header">
+      <div>
+        <div class="section-label">What We Offer</div>
+        <h2 class="section-title">Tailored <em>Programs</em><br>For Every Golfer</h2>
+      </div>
+      <p>Whether you're picking up a club for the first time or chasing a scratch handicap, we have a program engineered for your goals.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card reveal">
+        <span class="card-tag">Starter</span>
+        <div class="card-num">01</div>
+        <h3 class="card-title">Foundations<br>Program</h3>
+        <p class="card-desc">For absolute beginners. Build a solid, repeatable swing from the ground up in a supportive environment.</p>
+        <ul class="card-features">
+          <li>6 group sessions (90 min each)</li>
+          <li>Equipment fitting consultation</li>
+          <li>Rules & etiquette guide</li>
+          <li>Practice plan &amp; drills booklet</li>
+        </ul>
+        <div class="card-price">₹8,500 <span>/ 6-week course</span></div>
+        <a href="#" class="card-btn">Enrol Now</a>
+      </div>
+      <div class="card featured reveal" style="transition-delay:0.1s">
+        <span class="card-tag">⭐ Most Popular</span>
+        <div class="card-num">02</div>
+        <h3 class="card-title">Performance<br>Series</h3>
+        <p class="card-desc">Dedicated to breaking your scoring barrier. One-on-one coaching with biomechanical and video analysis.</p>
+        <ul class="card-features">
+          <li>8 private 1-hour sessions</li>
+          <li>TrackMan launch monitor data</li>
+          <li>Swing video library access</li>
+          <li>On-course playing lesson (×1)</li>
+          <li>Personalised improvement plan</li>
+        </ul>
+        <div class="card-price">₹22,000 <span>/ 8 sessions</span></div>
+        <a href="#" class="card-btn">Enrol Now</a>
+      </div>
+      <div class="card reveal" style="transition-delay:0.2s">
+        <span class="card-tag">Elite</span>
+        <div class="card-num">03</div>
+        <h3 class="card-title">Competitor<br>Track</h3>
+        <p class="card-desc">Full-season mentorship for tournament players aiming for amateur or professional competition.</p>
+        <ul class="card-features">
+          <li>Unlimited private sessions</li>
+          <li>Mental performance coaching</li>
+          <li>Fitness &amp; mobility programme</li>
+          <li>Tournament caddying support</li>
+          <li>Priority tee time booking</li>
+        </ul>
+        <div class="card-price">₹65,000 <span>/ season</span></div>
+        <a href="#" class="card-btn">Enrol Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COACHES -->
+<section class="coaches reveal" id="coaches">
+  <div class="section-inner">
+    <div class="coaches-header">
+      <div class="section-label">The Team</div>
+      <h2 class="section-title">Meet Our <em>Expert</em> Coaches</h2>
+    </div>
+    <div class="coaches-grid">
+      <div class="coach-card reveal">
+        <div class="coach-img">
+          <div class="coach-avatar">🏌️</div>
+          <div class="coach-overlay"></div>
+          <div class="coach-badge">Head Coach</div>
+        </div>
+        <div class="coach-info">
+          <div class="coach-name">Arjun Mehta</div>
+          <div class="coach-role">PGA Class A Professional</div>
+          <div class="coach-stats-row">
+            <span><strong>18+</strong>yrs experience</span>
+            <span><strong>800+</strong>students</span>
+          </div>
+        </div>
+      </div>
+      <div class="coach-card reveal" style="transition-delay:0.1s">
+        <div class="coach-img">
+          <div class="coach-avatar">🏌️‍♀️</div>
+          <div class="coach-overlay"></div>
+          <div class="coach-badge">Short Game</div>
+        </div>
+        <div class="coach-info">
+          <div class="coach-name">Priya Sharma</div>
+          <div class="coach-role">Short Game Specialist</div>
+          <div class="coach-stats-row">
+            <span><strong>12+</strong>yrs experience</span>
+            <span><strong>3×</strong>state champion</span>
+          </div>
+        </div>
+      </div>
+      <div class="coach-card reveal" style="transition-delay:0.2s">
+        <div class="coach-img">
+          <div class="coach-avatar">🎯</div>
+          <div class="coach-overlay"></div>
+          <div class="coach-badge">Mental Game</div>
+        </div>
+        <div class="coach-info">
+          <div class="coach-name">Rohan Kapoor</div>
+          <div class="coach-role">Sports Psychologist & Coach</div>
+          <div class="coach-stats-row">
+            <span><strong>10+</strong>yrs experience</span>
+            <span><strong>Tour</strong>consultant</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="section-inner">
+    <div class="process-inner">
+      <div>
+        <div class="section-label reveal">How It Works</div>
+        <h2 class="section-title reveal">From <em>Assessment</em><br>to Mastery</h2>
+        <div class="process-steps">
+          <div class="step reveal">
+            <div class="step-num">01</div>
+            <div class="step-content">
+              <h3>Initial Assessment</h3>
+              <p>We analyse your current game using TrackMan data and video capture to establish a clear performance baseline.</p>
+            </div>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">02</div>
+            <div class="step-content">
+              <h3>Custom Game Plan</h3>
+              <p>Your coach builds a personalised roadmap targeting your specific weaknesses and goals with measurable milestones.</p>
+            </div>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">03</div>
+            <div class="step-content">
+              <h3>Structured Coaching</h3>
+              <p>Regular on-range and on-course sessions with continuous feedback loops to accelerate skill development.</p>
+            </div>
+          </div>
+          <div class="step reveal">
+            <div class="step-num">04</div>
+            <div class="step-content">
+              <h3>Progress Tracking</h3>
+              <p>Monthly reviews with updated data comparisons ensure you can see your improvement and stay motivated.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="process-visual reveal">
+        <div class="pv-card">
+          <div class="pv-card-label">Average Handicap Reduction</div>
+          <div class="pv-card-val">−8.4 HCP</div>
+          <p style="font-size:0.8rem;color:rgba(240,247,242,0.5);margin-top:8px;">After 3-month Performance Series</p>
+          <div class="pv-card-bar"><span style="width:84%"></span></div>
+        </div>
+        <div class="pv-card">
+          <div class="pv-card-label">Driving Distance Gained</div>
+          <div class="pv-card-val">+22 Yards</div>
+          <p style="font-size:0.8rem;color:rgba(240,247,242,0.5);margin-top:8px;">Average across all student levels</p>
+          <div class="pv-card-bar"><span style="width:68%;background:var(--red-bright)"></span></div>
+        </div>
+        <div class="pv-card">
+          <div class="pv-card-label">Student Retention Rate</div>
+          <div class="pv-card-val">96%</div>
+          <p style="font-size:0.8rem;color:rgba(240,247,242,0.5);margin-top:8px;">Continue into second season</p>
+          <div class="pv-card-bar"><span style="width:96%"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials reveal" id="reviews">
+  <div class="section-inner">
+    <div class="testimonials-header">
+      <div class="section-label">Student Stories</div>
+      <h2 class="section-title">Results That <em>Speak</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-main reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"I came in shooting 110s and feeling completely lost on the course. Arjun rebuilt my swing from the ground up. Within six months I was breaking 80 — something I genuinely thought was impossible for me. The combination of technical coaching and mental game work at Fore Elite is unlike anything else I've experienced."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">🙋</div>
+          <div>
+            <div class="testi-name">Vikram Singh</div>
+            <div class="testi-title">Performance Series Student · Handicap: 18 → 9</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-side">
+        <div class="testi-small reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Priya's short game clinic transformed the worst part of my game into a genuine strength. My scoring average dropped by six shots in eight weeks."</p>
+          <div class="testi-author" style="margin-top:auto">
+            <div class="testi-avatar" style="width:38px;height:38px;font-size:1.1rem">🙋‍♀️</div>
+            <div>
+              <div class="testi-name" style="font-size:0.88rem">Ananya Reddy</div>
+              <div class="testi-title">Short Game Clinic</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-small reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"My son joined the junior programme at 12. He's now 15 and playing inter-district tournaments. The coaches here are truly invested in every player."</p>
+          <div class="testi-author" style="margin-top:auto">
+            <div class="testi-avatar" style="width:38px;height:38px;font-size:1.1rem">👨</div>
+            <div>
+              <div class="testi-name" style="font-size:0.88rem">Suresh Nair</div>
+              <div class="testi-title">Parent · Junior Programme</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING CTA -->
+<section class="booking reveal">
+  <div class="section-inner">
+    <h2 class="booking-title">Ready to <em>Lower</em><br>Your Score?</h2>
+    <p class="booking-sub">Book your free 30-minute assessment session. No obligation — just a clearer picture of your game and what's possible.</p>
+    <div class="booking-actions">
+      <a href="#" class="btn-primary"><span>Book Free Assessment</span></a>
+      <a href="tel:+911234567890" class="btn-outline">Call +91 12345 67890</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">FORE<span>·</span>ELITE</div>
+        <p class="footer-desc">Haryana's premier golf instruction academy. Transforming games since 2004.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Programs</h4>
+        <ul>
+          <li><a href="#">Foundations</a></li>
+          <li><a href="#">Performance Series</a></li>
+          <li><a href="#">Competitor Track</a></li>
+          <li><a href="#">Junior Academy</a></li>
+          <li><a href="#">Ladies Golf</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Academy</h4>
+        <ul>
+          <li><a href="#">Our Coaches</a></li>
+          <li><a href="#">Facilities</a></li>
+          <li><a href="#">Tee Times</a></li>
+          <li><a href="#">Gift Vouchers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">Golf Course Road, Karnal</a></li>
+          <li><a href="tel:+911234567890">+91 12345 67890</a></li>
+          <li><a href="mailto:info@foreelite.in">info@foreelite.in</a></li>
+          <li><a href="#">Mon–Sun: 6am – 7pm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Fore Elite Golf Academy. All rights reserved.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-icon">in</a>
+        <a href="#" class="social-icon">ig</a>
+        <a href="#" class="social-icon">yt</a>
+        <a href="#" class="social-icon">fb</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.7)'; ring.style.borderColor = 'var(--red)'; });
+    el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'var(--green-accent)'; });
+  });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
